@@ -1,16 +1,55 @@
-# React + Vite
+# React Training 02 - Node API + Postgres
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Ce projet utilise:
+- Un frontend React/Vite
+- Une API Node/Express sur le port 3001
+- Une base Postgres dockerisee (port hote 5433)
 
-Currently, two official plugins are available:
+## Prerequis
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20+
+- Docker + Docker Compose
 
-## React Compiler
+## Installation
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+cp .env.example .env
+```
 
-## Expanding the ESLint configuration
+## Demarrage rapide
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Lancer Postgres:
+
+```bash
+npm run db:up
+```
+
+2. Lancer API + frontend:
+
+```bash
+npm run dev
+```
+
+## Scripts utiles
+
+- `npm run dev`: lance le serveur Node et Vite en parallele
+- `npm run dev:server`: lance seulement l'API Node
+- `npm run dev:client`: lance seulement Vite
+- `npm run db:up`: demarre Postgres
+- `npm run db:down`: arrete les containers
+- `npm run db:reset`: reinitialise le volume Postgres
+- `npm run db:logs`: affiche les logs Postgres
+
+## API disponible
+
+- `GET /health`
+- `GET /assignments`
+- `POST /assignments`
+- `PATCH /assignments/:id/toggle`
+
+## Base de donnees
+
+Le schema et les donnees initiales sont charges automatiquement via:
+
+- `server/init.sql`

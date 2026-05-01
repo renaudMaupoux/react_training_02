@@ -46,12 +46,16 @@ export default function AssignmentCreate() {
   const [title, setTitle] = useState("");
   const [tag, setTag] = useState("");
 
-  const submitForm = (e: React.FormEvent<HTMLFormElement>) => {
+  const submitForm = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!title.trim()) {
+      return;
+    }
 
     console.log("submit form", title, tag);
 
-    addTodo(title, tag);
+    await addTodo(title, tag);
 
     setTitle("");
     setTag("");

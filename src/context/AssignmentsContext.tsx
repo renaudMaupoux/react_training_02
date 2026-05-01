@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Assignment } from "../types";
 
+const API_URL = "http://localhost:3001";
+
 type AssignmentFilter = "all" | "done" | "todo";
 
 interface AssignmentsContextValue {
@@ -8,9 +10,9 @@ interface AssignmentsContextValue {
   currentTag: string;
   allTags: string[];
   getTodosByFilter: (filter: AssignmentFilter) => Assignment[];
-  changeTodo: (id: number) => void;
+  changeTodo: (id: number) => Promise<void>;
   setTodosByTag: (tag: string) => void;
-  addTodo: (title: string, tag: string) => void;
+  addTodo: (title: string, tag: string) => Promise<void>;
 }
 
 const AssignmentsContext = createContext<AssignmentsContextValue | undefined>(
@@ -24,8 +26,12 @@ export function AssignmentsProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     const fetchAssignments = async () => {
       try {
-        const response = await fetch("http://localhost:3001/assignments");
+        const response = await fetch(`${API_URL}/assignments`);
+        if (!response.ok) {
+          throw new Error("Failed to load assignments");
+        }
         const data = await response.json();
+        console.log("assignments loaded", data);
         setAllTodos(data);
       } catch (error) {
         console.log("Une erreur", error);
@@ -60,24 +66,48 @@ export function AssignmentsProvider({ children }: { children: React.ReactNode })
     return todosByTag.filter((todo) => !todo.completed);
   };
 
-  const changeTodo = (id: number) => {
-    setAllTodos((prevTodos) =>
-      prevTodos.map((todo) =>
-        todo.id === id ? { ...todo, completed: !todo.completed } : todo,
-      ),
-    );
+  const changeTodo = async (id: number) => {
+    try {
+      const response = await fetch(`${API_URL}/assignments/${id}/toggle`, {
+        method: "PATCH",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to toggle assignment");
+      }
+
+      const updatedTodo: Assignment = await response.json();
+
+      setAllTodos((prevTodos) =>
+        prevTodos.map((todo) => (todo.id === id ? updatedTodo : todo)),
+      );
+    } catch (error) {
+      console.log("Une erreur", error);
+    }
   };
 
-  const addTodo = (title: string, tag: string) => {
-    setAllTodos((prevTodos) => [
-      ...prevTodos,
-      {
-        id: Math.random(),
-        title,
-        completed: false,
-        tags: tag ? [tag] : [],
-      },
-    ]);
+  const addTodo = async (title: string, tag: string) => {
+    try {
+      const response = await fetch(`${API_URL}/assignments`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title,
+          tags: tag ? [tag] : [],
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to create assignment");
+      }
+
+      const createdTodo: Assignment = await response.json();
+      setAllTodos((prevTodos) => [...prevTodos, createdTodo]);
+    } catch (error) {
+      console.log("Une erreur", error);
+    }
   };
 
   const value: AssignmentsContextValue = {
